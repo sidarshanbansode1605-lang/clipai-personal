@@ -20,6 +20,7 @@ MAX_CLIP_SECONDS = 180
 MAX_REQUEST_BYTES = 16_384
 JOBS = {}
 JOBS_LOCK = threading.Lock()
+ACTIVE_JOB_ID = None
 
 
 class ClipError(Exception):
@@ -84,16 +85,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 def process_job(job_id, url, start, duration):
     work_dir = OUTPUT_DIR / job_id
-    work_dir.mkdir()
+
+    def update(status, **extra):
+        with JOBS_LOCK:
+            JOBS[job_id].update(status=status, **extra)
+
     try:
+        work_dir.mkdir()
         try:
             from yt_dlp import YoutubeDL, download_range_func
         except ImportError as exc:
             raise ClipError("YouTube downloading needs yt-dlp. Install dependencies with: python3 -m pip install -r requirements.txt") from exc
-
-        def update(status, **extra):
-            with JOBS_LOCK:
-                JOBS[job_id].update(status=status, **extra)
 
         update("Checking YouTube video details")
         with YoutubeDL({"quiet": True, "no_warnings": True, "noplaylist": True}) as ydl:
@@ -156,6 +158,11 @@ def process_job(job_id, url, start, duration):
         )
     except Exception as exc:
         update("Failed", error=str(exc) or exc.__class__.__name__)
+    finally:
+        global ACTIVE_JOB_ID
+        with JOBS_LOCK:
+            if ACTIVE_JOB_ID == job_id:
+                ACTIVE_JOB_ID = None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -204,6 +211,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
+        global ACTIVE_JOB_ID
         if self.path != "/api/jobs":
             self.send_error(404)
             return
@@ -225,8 +233,19 @@ class Handler(BaseHTTPRequestHandler):
 
         job_id = uuid.uuid4().hex
         with JOBS_LOCK:
+            if ACTIVE_JOB_ID is not None:
+                self.send_json(429, {"error": "A clip is already processing. Please wait for it to finish."})
+                return
             JOBS[job_id] = {"status": "Queued"}
-        threading.Thread(target=process_job, args=(job_id, url, start, duration), daemon=True).start()
+            ACTIVE_JOB_ID = job_id
+        try:
+            threading.Thread(target=process_job, args=(job_id, url, start, duration), daemon=True).start()
+        except RuntimeError as exc:
+            with JOBS_LOCK:
+                JOBS.pop(job_id, None)
+                ACTIVE_JOB_ID = None
+            self.send_json(500, {"error": f"Could not start video processing: {exc}"})
+            return
         self.send_json(202, {"id": job_id})
 
     def log_message(self, _format, *_args):
