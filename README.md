@@ -30,7 +30,7 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The first clip downloads th
 
 ## Hugging Face Spaces
 
-Create a **private Docker Space** with CPU Basic hardware to keep the app for personal use. In the GitHub repository's **Settings → Secrets and variables → Actions**, add:
+Create a **public Docker Space** with free CPU Basic hardware. The app and its source will be visible to everyone on the Space; the GitHub repository remains private. In the GitHub repository's **Settings → Secrets and variables → Actions**, add:
 
 - Repository secret `HF_TOKEN`: a Hugging Face token with write access to the Space. Keep it secret; never commit or send it in chat.
 - Repository variable `HF_SPACE`: your Space ID in `username/space-name` format.
