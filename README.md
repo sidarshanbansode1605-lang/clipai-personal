@@ -30,6 +30,11 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The first clip downloads th
 
 ## Hugging Face Spaces
 
-Create a **private Docker Space** with CPU Basic hardware to keep the app for personal use. Upload `app.py`, `index.html`, `requirements.txt`, this README, and the Dockerfile. The Space may need several minutes to build and to download the speech model on its first clip.
+Create a **private Docker Space** with CPU Basic hardware to keep the app for personal use. In the GitHub repository's **Settings → Secrets and variables → Actions**, add:
+
+- Repository secret `HF_TOKEN`: a Hugging Face token with write access to the Space. Keep it secret; never commit or send it in chat.
+- Repository variable `HF_SPACE`: your Space ID in `username/space-name` format.
+
+Then run the **Deploy ClipAI Space** workflow from the repository's **Actions** tab. Later pushes to `main` deploy automatically. The Space may need several minutes to build and to download the speech model on its first clip.
 
 Use only videos you own or have permission to edit, and follow YouTube's terms.
