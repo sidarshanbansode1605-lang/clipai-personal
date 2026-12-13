@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237457ff'/%3E%3Cpath d='M12 8v16l13-8z' fill='white'/%3E%3C/svg%3E" />
+  <title>ClipAI - Turn videos into viral shorts</title>
+  <style>
+    :root {
+      --ink: #17171a;
+      --muted: #74747d;
+      --line: #ebeaf0;
+      --soft: #f7f7f9;
+      --purple: #7457ff;
+      --purple-dark: #6344ed;
+      --pink: #f4ecff;
+      --green: #2fa66f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #fafafa;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 28px; font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 11px; background: var(--purple); display:grid; place-items:center; box-shadow: 0 7px 16px rgba(116,87,255,.22); }
+    .brand-mark svg { width: 18px; }
+    .nav { display: grid; gap: 5px; }
+    .nav-item { border: 0; background: transparent; color: #666670; height: 44px; border-radius: 10px; display:flex; align-items:center; gap:12px; padding: 0 12px; text-align:left; font-size:14px; font-weight:650; }
+    .nav-item svg { width:19px; height:19px; stroke-width:1.8; }
+    .nav-item.active { background: #f1efff; color: #6046dc; }
+    .nav-item:hover { background: #f7f7fa; }
+    .nav-label { color:#aaaab2; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.9px; padding:22px 12px 8px; }
+    .sidebar-bottom { margin-top:auto; }
+    .usage { margin: 12px 4px 14px; padding: 13px; border:1px solid var(--line); border-radius:12px; background:#fcfcfd; }
+    .usage-row { display:flex; justify-content:space-between; font-size:12px; font-weight:700; }
+    .usage-row span:last-child { color:var(--muted); }
+    .bar { height:5px; background:#eceaf1; border-radius:99px; margin:9px 0 7px; overflow:hidden; }
+    .bar > i { display:block; height:100%; width:42%; background:var(--purple); border-radius:99px; }
+    .usage small { color:#9999a3; font-size:11px; }
+    .profile { display:flex; align-items:center; gap:9px; padding:10px 8px 0; }
+    .avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#f4a56b,#8c5e42); display:grid; place-items:center; color:white; font-size:12px; font-weight:800; }
+    .profile strong { display:block; font-size:13px; }
+    .profile span { color:#9999a3; font-size:11px; }
+    .main { min-width:0; }
+    .topbar { height:72px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; padding:0 32px; }
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    .icon-btn { width:38px; height:38px; border:1px solid var(--line); border-radius:10px; background:white; display:grid; place-items:center; color:#777780; }
+    .icon-btn svg { width:18px; }
+    .upgrade { height:38px; border:0; border-radius:9px; background:var(--ink); color:white; padding:0 14px; display:flex; align-items:center; gap:7px; font-size:13px; font-weight:750; }
+    .upgrade svg { width:15px; }
+    .content { max-width:1120px; margin:0 auto; padding:42px 48px 60px; }
+    .title-row { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:26px; }
+    h1 { margin:0 0 7px; font-size:29px; letter-spacing:-1.1px; }
+    .subtitle { margin:0; color:var(--muted); font-size:14px; }
+    .history-btn { height:38px; border:1px solid var(--line); background:white; border-radius:9px; padding:0 12px; display:flex; align-items:center; gap:8px; color:#666670; font-size:13px; font-weight:650; }
+    .history-btn svg { width:16px; }
+    .input-card { background:white; border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:0 10px 35px rgba(28,28,38,.035); }
+    .input-wrap { display:grid; grid-template-columns:46px minmax(0,1fr) auto; align-items:center; min-height:62px; border:1px solid #dfdee7; border-radius:12px; padding:7px; transition:.2s; }
+    .input-wrap:focus-within { border-color:#a999ff; box-shadow:0 0 0 3px rgba(116,87,255,.08); }
+    .youtube { width:38px; height:38px; border-radius:9px; background:#fff0f0; display:grid; place-items:center; margin-left:3px; }
+    .youtube svg { width:21px; color:#ef3d43; }
+    #url { border:0; outline:0; height:44px; padding:0 12px; min-width:0; color:var(--ink); background:transparent; font-size:14px; }
+    #url::placeholder { color:#aaaab3; }
+    .generate { height:44px; border:0; border-radius:9px; background:var(--purple); color:white; padding:0 18px; font-size:13px; font-weight:800; box-shadow:0 7px 18px rgba(116,87,255,.22); transition:.15s; }
+    .generate:hover { background:var(--purple-dark); transform:translateY(-1px); }
+    .generate:disabled { opacity:.65; cursor:wait; transform:none; }
+    .options { display:flex; gap:8px; margin-top:12px; }
+    .pill { height:34px; border:1px solid var(--line); background:#fff; border-radius:8px; padding:0 10px; display:flex; align-items:center; gap:7px; color:#686872; font-size:12px; font-weight:650; }
+    .pill svg { width:14px; height:14px; }
+    .pill strong { color:var(--ink); }
+    .clip-settings { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:14px; }
+    .clip-settings label { display:flex; align-items:center; gap:8px; color:#686872; font-size:12px; font-weight:650; }
+    .clip-settings input { width:82px; height:34px; border:1px solid var(--line); border-radius:8px; padding:0 9px; color:var(--ink); background:#fff; }
+    .clip-settings input[type="number"]::-webkit-inner-spin-button { opacity:1; }
+    .settings-note { color:#9999a3; font-size:11px; }
+    .workspace { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(260px,.55fr); gap:18px; margin-top:22px; }
+    .card { background:white; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+    .card-head { height:58px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 18px; }
+    .card-head h2 { font-size:14px; margin:0; }
+    .status { display:flex; align-items:center; gap:7px; color:#8a8a93; font-size:11px; }
+    .status i { width:7px; height:7px; border-radius:50%; background:#bbbcc5; }
+    .video-stage { height:390px; background:#18181d; display:grid; place-items:center; position:relative; overflow:hidden; }
+    .video-player { display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#111; z-index:1; }
+    .video-stage::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 40% 30%,rgba(255,255,255,.09),transparent 25%),linear-gradient(135deg,#24232b,#111114); }
+    .video-empty { z-index:1; text-align:center; color:#fff; }
+    .play-large { width:64px; height:64px; border-radius:50%; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14); display:grid; place-items:center; margin:0 auto 12px; backdrop-filter:blur(5px); }
+    .play-large svg { width:24px; margin-left:3px; }
+    .video-empty strong { display:block; font-size:13px; margin-bottom:5px; }
+    .video-empty span { color:#aaaab3; font-size:11px; }
+    .generated .video-stage { background:#e4d8cb; }
+    .generated .video-stage::before { background:linear-gradient(180deg,rgba(18,18,20,.03),rgba(18,18,20,.48)),radial-gradient(circle at 30% 38%,#fff 0 3%,transparent 3.5%),radial-gradient(circle at 68% 32%,#d9c4ad 0 8%,transparent 8.5%),linear-gradient(125deg,#d1c0ac 0 38%,#8b9a8d 38% 62%,#ede3d4 62%); }
+    .clip-overlay { z-index:2; position:absolute; left:28px; right:28px; bottom:28px; color:white; text-align:left; text-shadow:0 2px 12px rgba(0,0,0,.35); }
+    .clip-overlay span { display:inline-block; background:var(--purple); border-radius:6px; padding:5px 8px; font-size:10px; font-weight:800; margin-bottom:8px; text-shadow:none; }
+    .clip-overlay h3 { margin:0; max-width:480px; font-size:23px; line-height:1.16; letter-spacing:-.6px; }
+    .timeline { height:46px; border-top:1px solid var(--line); display:flex; align-items:center; gap:12px; padding:0 16px; }
+    .timeline button { border:0; background:transparent; color:#777780; display:grid; place-items:center; }
+    .timeline button svg { width:16px; }
+    .track { height:5px; background:#ececf1; flex:1; border-radius:99px; position:relative; }
+    .track i { display:block; width:20%; height:100%; background:var(--purple); border-radius:99px; }
+    .track em { position:absolute; left:20%; top:50%; width:11px; height:11px; border:2px solid white; background:var(--purple); border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 1px 4px #aaa; }
+    .time { color:#9999a3; font-size:11px; }
+    .clips-card { min-height:494px; }
+    .clips-head-right { color:var(--purple); font-size:11px; font-weight:800; }
+    .clip-list { padding:10px; display:grid; gap:8px; }
+    .clip-item { display:grid; grid-template-columns:58px minmax(0,1fr) 28px; align-items:center; gap:10px; border:1px solid transparent; border-radius:11px; padding:7px; transition:.15s; }
+    .clip-item.active { background:#f7f5ff; border-color:#e7e1ff; }
+    .thumb { height:50px; border-radius:8px; background:linear-gradient(135deg,#bfaf9e,#6d7d75); position:relative; overflow:hidden; }
+    .thumb::after { content:""; position:absolute; left:50%; top:50%; width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,.8); transform:translate(-50%,-50%); }
+    .thumb::before { content:""; position:absolute; z-index:2; left:calc(50% + 2px); top:50%; border-top:4px solid transparent; border-bottom:4px solid transparent; border-left:6px solid #777; transform:translate(-50%,-50%); }
+    .clip-item:nth-child(2) .thumb { background:linear-gradient(135deg,#b7ccd7,#87949d); }
+    .clip-item:nth-child(3) .thumb { background:linear-gradient(135deg,#d8b9a7,#8d9b76); }
+    .clip-item-info strong { display:block; font-size:12px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .clip-item-info span { display:block; color:#9999a3; font-size:10px; margin-top:5px; }
+    .score { width:28px; height:28px; border-radius:50%; background:#e9f7ef; color:var(--green); display:grid; place-items:center; font-size:10px; font-weight:800; }
+    .clip-item:not(.active) .score { background:#f1f1f4; color:#777780; }
+    .toast { position:fixed; right:24px; bottom:24px; background:#18181d; color:white; border-radius:10px; padding:12px 15px; font-size:13px; box-shadow:0 12px 30px rgba(0,0,0,.18); opacity:0; transform:translateY(12px); pointer-events:none; transition:.25s; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    @media (max-width:900px) {
+      .app { grid-template-columns:76px minmax(0,1fr); }
+      .sidebar { padding:24px 10px; }
+      .brand { justify-content:center; padding-left:0; padding-right:0; }
+      .brand-name, .nav-item span, .nav-label, .usage, .profile-info { display:none; }
+      .nav-item { justify-content:center; padding:0; }
+      .profile { justify-content:center; }
+      .content { padding:32px 24px; }
+      .workspace { grid-template-columns:1fr; }
+    }
+    @media (max-width:620px) {
+      .app { display:block; }
+      .sidebar { display:none; }
+      .topbar { height:60px; padding:0 16px; }
+      .content { padding:24px 14px; }
+      .input-wrap { grid-template-columns:42px minmax(0,1fr); }
+      .generate { grid-column:1/-1; width:100%; margin-top:6px; }
+      .options { overflow:auto; }
+      .clip-settings { gap:10px; }
+      .title-row { align-items:center; }
+      .history-btn { width:38px; padding:0; justify-content:center; }
+      .history-btn span { display:none; }
+      .video-stage { height:330px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 5.5v13l11-6.5-11-6.5Z" fill="white"/></svg>
+        </div>
+        <span class="brand-name">ClipAI</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span>Create clips</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16M4 12h16M4 19h10"/></svg>
+          <span>My projects</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
+          <span>Templates</span>
+        </button>
+      </nav>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="11" cy="17" r="1" fill="currentColor"/></svg>
+          <span>Brand kit</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="usage">
+          <div class="usage-row"><span>Free minutes</span><span>42 / 100</span></div>
+          <div class="bar"><i></i></div>
+          <small>Resets in 18 days</small>
+        </div>
+        <div class="profile">
+          <div class="avatar">AM</div>
+          <div class="profile-info"><strong>Alex Morgan</strong><span>Free plan</span></div>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="top-actions">
+          <button class="icon-btn" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          </button>
+          <button class="upgrade">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 3 2.2 4.5L19 8l-3.5 3.4.8 4.8L12 14l-4.3 2.2.8-4.8L5 8l4.8-.5L12 3Z"/></svg>
+            Upgrade
+          </button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="title-row">
+          <div>
+            <h1>Create clips</h1>
+            <p class="subtitle">Turn long videos into scroll-stopping shorts</p>
+          </div>
+          <button class="history-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            <span>History</span>
+          </button>
+        </div>
+        <section class="input-card">
+          <div class="input-wrap">
+            <div class="youtube">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"/></svg>
+            </div>
+            <input id="url" type="url" placeholder="Paste a YouTube link..." autocomplete="url" />
+            <button class="generate" id="generate">Create short</button>
+          </div>
+          <div class="clip-settings">
+            <label>Start at <input id="start" type="number" min="0" step="1" value="0" aria-label="Start time in seconds" /> sec</label>
+            <label>Clip length <input id="duration" type="number" min="1" max="180" step="1" value="60" aria-label="Clip length in seconds" /> sec</label>
+            <span class="settings-note">Max 180 seconds · Auto captions · Vertical 9:16</span>
+          </div>
+        </section>
+        <section class="workspace" id="workspace">
+          <div class="card preview-card">
+            <div class="card-head">
+              <h2>Preview</h2>
+              <div class="status" id="status"><i></i><span>Waiting for video</span></div>
+            </div>
+            <div class="video-stage">
+              <video class="video-player" id="videoPlayer" controls playsinline></video>
+              <div class="video-empty" id="videoEmpty">
+                <div class="play-large">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <strong>Clip preview</strong>
+                <span>Your generated shorts will appear here</span>
+              </div>
+            </div>
+            <div class="timeline">
+              <span class="time" id="clipDuration">Your clip will be up to 3 minutes</span>
+            </div>
+          </div>
+          <div class="card clips-card">
+            <div class="card-head">
+              <h2>Your short</h2>
+              <div class="clips-head-right" id="clipCount">Ready when you are</div>
+            </div>
+            <div id="jobDetails" style="padding:20px">
+              <div id="jobMessage" style="color:#85858f;font-size:13px;line-height:1.55">Paste your video link and choose a start time and clip length. Captions are generated on this computer.</div>
+              <a id="download" href="#" download="youtube-short.mp4" style="display:none;margin-top:16px;text-decoration:none;text-align:center;background:#7457ff;color:white;border-radius:9px;padding:12px;font-size:13px;font-weight:800">Download MP4</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const url = document.getElementById("url");
+    const generate = document.getElementById("generate");
+    const status = document.getElementById("status");
+    const clipCount = document.getElementById("clipCount");
+    const videoEmpty = document.getElementById("videoEmpty");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const jobMessage = document.getElementById("jobMessage");
+    const download = document.getElementById("download");
+    const durationInput = document.getElementById("duration");
+
+    function setStatus(message, color = "#7457ff") {
+      status.innerHTML = `<i style="background:${color}"></i><span>${message}</span>`;
+    }
+
+    function showError(message) {
+      generate.disabled = false;
+      generate.textContent = "Create short";
+      clipCount.textContent = "Could not create";
+      setStatus("Needs attention", "#e36a6a");
+      jobMessage.textContent = message;
+    }
+
+    async function watchJob(id) {
+      try {
+        while (true) {
+          const response = await fetch(`/api/jobs/${id}`);
+          const job = await response.json();
+          if (!response.ok) throw new Error(job.error || "Could not check the job status.");
+          jobMessage.textContent = job.error || job.status;
+          if (job.error) {
+            showError(job.error);
+            return;
+          }
+          if (job.status === "Complete") {
+            generate.disabled = false;
+            generate.textContent = "Create another";
+            clipCount.textContent = "Short ready";
+            setStatus("Complete", "#2fa66f");
+            videoPlayer.src = job.video;
+            videoPlayer.style.display = "block";
+            videoEmpty.style.display = "none";
+            document.getElementById("clipDuration").textContent = `Generated ${job.duration} seconds`;
+            download.href = job.video;
+            download.style.display = "block";
+            jobMessage.textContent = `${job.title} · ${job.duration} seconds · Vertical 9:16 with captions`;
+            return;
+          }
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    generate.addEventListener("click", async () => {
+      if (!url.value.trim()) {
+        url.focus();
+        url.parentElement.style.borderColor = "#ef7777";
+        setTimeout(() => url.parentElement.style.borderColor = "", 1000);
+        return;
+      }
+      const duration = Number(durationInput.value);
+      const start = Number(document.getElementById("start").value);
+      if (!Number.isInteger(duration) || duration < 1 || duration > 180) {
+        showError("Clip length must be between 1 and 180 seconds.");
+        durationInput.focus();
+        return;
+      }
+      if (!Number.isFinite(start) || start < 0) {
+        showError("Start time must be zero or more seconds.");
+        document.getElementById("start").focus();
+        return;
+      }
+      generate.disabled = true;
+      generate.textContent = "Starting...";
+      videoPlayer.pause();
+      videoPlayer.style.display = "none";
+      videoEmpty.style.display = "block";
+      download.style.display = "none";
+      clipCount.textContent = "Processing";
+      setStatus("Queued");
+      jobMessage.textContent = "Starting video processing...";
+      try {
+        const response = await fetch("/api/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: url.value.trim(), start, duration })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not start the clip job.");
+        generate.textContent = "Processing...";
+        await watchJob(result.id);
+      } catch (error) {
+        showError(error.message);
+      }
+    });
+  </script>
+</body>
+</html>
